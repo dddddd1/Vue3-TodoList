@@ -58,11 +58,7 @@
           </div>
           <div class="deadline-edit">
             <label>截止时间：</label>
-            <input
-              type="datetime-local"
-              v-model="editDeadlineStr"
-              :value="editDeadlineStr"
-            />
+            <input type="datetime-local" v-model="editDeadlineStr" />
             <button
               type="button"
               class="clear-deadline"
