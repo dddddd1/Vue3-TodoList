@@ -4,6 +4,7 @@
       'item',
       `priority-${item?.priority || 'medium'}`,
       isOverdue && 'overdue',
+      isEditing && 'is-editing',
       (deleteTodoLoading ||
         deleteArchiveLoading ||
         isTodoDeleted ||
@@ -685,6 +686,37 @@ export default defineComponent({
   .backing-mask {
     background: rgba(blue, 0.3);
     color: blue;
+  }
+}
+
+.item.is-editing {
+  flex-direction: column;
+  gap: 12px;
+
+  .left {
+    margin-right: 0;
+    width: 100%;
+  }
+
+  .right {
+    width: 100%;
+    align-items: flex-start;
+
+    .edit-options {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 12px;
+
+      .priority-edit,
+      .deadline-edit {
+        flex: 1;
+        min-width: 280px;
+      }
+    }
+
+    .edit-actions {
+      width: 100%;
+    }
   }
 }
 
