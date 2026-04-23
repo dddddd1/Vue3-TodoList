@@ -1,4 +1,4 @@
-import { TodoItem, ArchiveItem } from "@/type";
+import { TodoItem, ArchiveItem, Priority } from "@/type";
 
 const STORAGE_KEY = "vue3-todo-list-db";
 
@@ -14,8 +14,20 @@ const defaultDb: DB = {
   version: 1,
   todoId: 2,
   todo: [
-    { id: 1, title: "小郡肝串串 🍢", createTime: 1610182276778 },
-    { id: 2, title: "学会 Vue3.0 😎", createTime: 1610182286778 }
+    {
+      id: 1,
+      title: "小郡肝串串 🍢",
+      createTime: 1610182276778,
+      priority: "high",
+      deadline: Date.now() + 86400000 * 3
+    },
+    {
+      id: 2,
+      title: "学会 Vue3.0 😎",
+      createTime: 1610182286778,
+      priority: "medium",
+      deadline: Date.now() + 86400000 * 7
+    }
   ],
   archiveId: 1,
   archive: [
@@ -23,7 +35,9 @@ const defaultDb: DB = {
       id: 1,
       sourceId: 3,
       title: "Docker 从入门到放弃 😒",
-      createTime: 1610182176778
+      createTime: 1610182176778,
+      priority: "low",
+      deadline: null
     }
   ]
 };
@@ -48,18 +62,42 @@ export const getTodo = () =>
     proxy(() => r({ todo: db.todo, archive: db.archive }));
   });
 
-export const createTodo = (title: string) =>
+export const createTodo = (
+  title: string,
+  priority: Priority = "medium",
+  deadline: number | null = null
+) =>
   new Promise<{ status: true }>(r => {
     proxy(() => {
-      db.todo.unshift({ id: ++db.todoId, title, createTime: Date.now() });
+      db.todo.unshift({
+        id: ++db.todoId,
+        title,
+        createTime: Date.now(),
+        priority,
+        deadline
+      });
       r({ status: true });
     });
   });
 
-export const updateTodo = (id: number, value: string) =>
+export const updateTodo = (
+  id: number,
+  updates: Partial<Pick<TodoItem, "title" | "priority" | "deadline">>
+) =>
   new Promise<{ status: true }>(r => {
     proxy(() => {
-      db.todo = db.todo.map(i => (i.id === id ? { ...i, value } : i));
+      db.todo = db.todo.map(i => {
+        if (i.id === id) {
+          const updated: TodoItem = { ...i };
+          if (updates.title !== undefined) updated.title = updates.title;
+          if (updates.priority !== undefined)
+            updated.priority = updates.priority;
+          if ("deadline" in updates)
+            updated.deadline = updates.deadline ?? null;
+          return updated;
+        }
+        return i;
+      });
       r({ status: true });
     }, 400);
   });
@@ -100,7 +138,9 @@ export const backArchive = (id: number) =>
           db.todo.unshift({
             id: r.sourceId,
             title: r.title,
-            createTime: r.createTime
+            createTime: r.createTime,
+            priority: r.priority,
+            deadline: r.deadline
           });
           return false;
         }
