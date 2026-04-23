@@ -118,7 +118,8 @@ export const backArchive = (id: number) =>
           db.todo.unshift({
             id: r.sourceId,
             title: r.title,
-            createTime: r.createTime
+            createTime: r.createTime,
+            priority: r.priority
           });
           return false;
         }
