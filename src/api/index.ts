@@ -1,4 +1,4 @@
-import { TodoItem, ArchiveItem } from "@/type";
+import { TodoItem, ArchiveItem, Priority } from "@/type";
 
 const STORAGE_KEY = "vue3-todo-list-db";
 
@@ -14,8 +14,18 @@ const defaultDb: DB = {
   version: 1,
   todoId: 2,
   todo: [
-    { id: 1, title: "小郡肝串串 🍢", createTime: 1610182276778 },
-    { id: 2, title: "学会 Vue3.0 😎", createTime: 1610182286778 }
+    {
+      id: 1,
+      title: "小郡肝串串 🍢",
+      createTime: 1610182276778,
+      priority: "high"
+    },
+    {
+      id: 2,
+      title: "学会 Vue3.0 😎",
+      createTime: 1610182286778,
+      priority: "medium"
+    }
   ],
   archiveId: 1,
   archive: [
@@ -23,7 +33,9 @@ const defaultDb: DB = {
       id: 1,
       sourceId: 3,
       title: "Docker 从入门到放弃 😒",
-      createTime: 1610182176778
+      createTime: 1610182176778,
+      priority: "low",
+      completeTime: 1610183176778
     }
   ]
 };
@@ -48,10 +60,15 @@ export const getTodo = () =>
     proxy(() => r({ todo: db.todo, archive: db.archive }));
   });
 
-export const createTodo = (title: string) =>
+export const createTodo = (title: string, priority: Priority = "medium") =>
   new Promise<{ status: true }>(r => {
     proxy(() => {
-      db.todo.unshift({ id: ++db.todoId, title, createTime: Date.now() });
+      db.todo.unshift({
+        id: ++db.todoId,
+        title,
+        createTime: Date.now(),
+        priority
+      });
       r({ status: true });
     });
   });
@@ -78,7 +95,8 @@ export const createArchive = (archive: TodoItem) =>
       db.archive.unshift({
         ...archive,
         sourceId: archive.id,
-        id: ++db.archiveId
+        id: ++db.archiveId,
+        completeTime: Date.now()
       });
       r({ status: true });
     });

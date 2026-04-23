@@ -5,6 +5,21 @@
       Todo. Todo. Todo. Todo. Todo. Todo. Todo..........
     </div>
     <Input @onCompleted="refetch" />
+
+    <div class="toggle-section" v-if="!loading">
+      <button
+        :class="['toggle-btn', showStatistics && 'active']"
+        @click="showStatistics = !showStatistics"
+      >
+        {{ showStatistics ? "📊 隐藏统计" : "📊 显示统计" }}
+      </button>
+    </div>
+
+    <StatisticsDashboard
+      v-if="showStatistics && !loading"
+      :statistics="statistics"
+    />
+
     <div class="content">
       <div class="loading" v-if="loading">
         <span class="loading-inner-text"> Loading </span>
@@ -56,17 +71,20 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from "vue";
+import { computed, defineComponent, ref } from "vue";
 import Input from "./components/Input.vue";
 import Item from "./components/Item.vue";
+import StatisticsDashboard from "@/components/Charts/StatisticsDashboard.vue";
 import { useMutation, useQuery } from "@/common/hooks";
 import { createArchive as createArchiveApi, getTodo } from "@/api";
+import { calculateAllStatistics } from "@/services/statistics";
 
 export default defineComponent({
   name: "Home",
   components: {
     Input,
-    Item
+    Item,
+    StatisticsDashboard
   },
   setup() {
     const { data, loading, refetch } = useQuery(getTodo);
@@ -75,13 +93,20 @@ export default defineComponent({
     });
     const todo = computed(() => data.value?.todo || []);
     const archive = computed(() => data.value?.archive || []);
+    const showStatistics = ref(true);
+
+    const statistics = computed(() => {
+      return calculateAllStatistics(todo.value, archive.value);
+    });
 
     return {
       todo,
       archive,
       loading,
       refetch,
-      createArchive
+      createArchive,
+      showStatistics,
+      statistics
     };
   }
 });
@@ -105,6 +130,34 @@ export default defineComponent({
     font-weight: 300;
     color: #aaa;
     margin-bottom: 50px;
+  }
+  .toggle-section {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+
+    .toggle-btn {
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        border-color: #8b5cf6;
+        color: #8b5cf6;
+      }
+
+      &.active {
+        background: #8b5cf6;
+        border-color: #8b5cf6;
+        color: #fff;
+      }
+    }
   }
   .content {
     display: flex;
