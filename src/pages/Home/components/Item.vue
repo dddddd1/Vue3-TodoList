@@ -20,7 +20,12 @@
         :value="item.title"
         ref="editInput"
       />
-      <div class="title" :title="item.title" v-else>{{ item.title }}</div>
+      <div class="title-row" v-else>
+        <div class="title" :title="item.title">{{ item.title }}</div>
+        <span :class="['priority-badge', item.priority]">
+          {{ getPriorityLabel(item.priority) }}
+        </span>
+      </div>
       <div class="create-time">
         {{ new Date(item.createTime).toLocaleString() }}
       </div>
@@ -67,7 +72,8 @@
 
 <script lang="ts">
 import { useMutation } from "@/common/hooks";
-import { TodoItem } from "@/type";
+import { TodoItem, Priority } from "@/type";
+import { getPriorityLabel } from "@/services/statistics";
 import {
   deleteTodo as deleteTodoApi,
   deleteArchive as deleteArchiveApi,
@@ -202,7 +208,8 @@ export default defineComponent({
 
     return {
       ...todoResult,
-      ...archiveResult
+      ...archiveResult,
+      getPriorityLabel
     };
   }
 });
@@ -224,6 +231,11 @@ export default defineComponent({
     flex: 1;
     overflow: hidden;
     margin-right: 12px;
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .title {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -232,6 +244,26 @@ export default defineComponent({
       font-weight: 600;
       color: #333;
       line-height: 24px;
+    }
+    .priority-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+      white-space: nowrap;
+
+      &.low {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      &.medium {
+        background: #fef3c7;
+        color: #b45309;
+      }
+      &.high {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
     }
     .create-time {
       margin-top: 2px;

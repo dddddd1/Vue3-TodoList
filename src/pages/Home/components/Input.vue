@@ -1,6 +1,13 @@
 <template>
   <form class="input-container" @submit.prevent="onSubmit">
-    <input placeholder="记录点什么吧。" ref="input" v-focus />
+    <div class="input-row">
+      <input placeholder="记录点什么吧。" ref="input" v-focus />
+      <select v-model="selectedPriority" class="priority-select">
+        <option value="low">低优先级</option>
+        <option value="medium" selected>中优先级</option>
+        <option value="high">高优先级</option>
+      </select>
+    </div>
     <div :class="['recording', !loading && 'hide']">记录中...</div>
   </form>
 </template>
@@ -8,6 +15,7 @@
 <script lang="ts">
 import { createTodo } from "@/api";
 import { useMutation } from "@/common/hooks";
+import { Priority } from "@/type";
 import { defineComponent, ref } from "vue";
 
 export default defineComponent({
@@ -15,22 +23,24 @@ export default defineComponent({
   emits: ["onCompleted"],
   setup(p: unknown, { emit }: { emit: (key: "onCompleted") => void }) {
     const input = ref<HTMLInputElement | null>(null);
+    const selectedPriority = ref<Priority>("medium");
     const [trigger, { loading }] = useMutation(createTodo, {
       onCompleted() {
         emit("onCompleted");
         if (input.value) {
           input.value.value = "";
         }
+        selectedPriority.value = "medium";
       }
     });
 
     const onSubmit = () => {
       if (input.value?.value && !loading.value) {
-        trigger(input.value.value);
+        trigger(input.value.value, selectedPriority.value);
       }
     };
 
-    return { input, onSubmit, loading };
+    return { input, onSubmit, loading, selectedPriority };
   }
 });
 </script>
@@ -44,8 +54,13 @@ export default defineComponent({
   align-items: center;
   flex-direction: column;
 }
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 input {
-  width: 500px;
+  width: 400px;
   outline: none;
   padding: 10px 12px;
   font-size: 16px;
@@ -58,6 +73,24 @@ input {
     color: #bbb;
     font-weight: 300;
   }
+
+  &:hover {
+    border-color: #bbb;
+  }
+
+  &:focus {
+    border-color: #777;
+  }
+}
+.priority-select {
+  padding: 10px 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  color: #777;
+  outline: none;
+  cursor: pointer;
+  transition: all 200ms;
 
   &:hover {
     border-color: #bbb;
