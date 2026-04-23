@@ -61,6 +61,13 @@ import Input from "./components/Input.vue";
 import Item from "./components/Item.vue";
 import { useMutation, useQuery } from "@/common/hooks";
 import { createArchive as createArchiveApi, getTodo } from "@/api";
+import { Priority } from "@/type";
+
+const priorityOrder: Record<Priority, number> = {
+  high: 0,
+  medium: 1,
+  low: 2
+};
 
 export default defineComponent({
   name: "Home",
@@ -73,7 +80,29 @@ export default defineComponent({
     const [createArchive] = useMutation(createArchiveApi, {
       onCompleted: refetch
     });
-    const todo = computed(() => data.value?.todo || []);
+
+    const todo = computed(() => {
+      const todos = data.value?.todo || [];
+      return [...todos].sort((a, b) => {
+        const priorityDiff =
+          priorityOrder[a.priority] - priorityOrder[b.priority];
+        if (priorityDiff !== 0) return priorityDiff;
+
+        const aOverdue = a.deadline ? Date.now() > a.deadline : false;
+        const bOverdue = b.deadline ? Date.now() > b.deadline : false;
+        if (aOverdue && !bOverdue) return -1;
+        if (!aOverdue && bOverdue) return 1;
+
+        if (a.deadline && b.deadline) {
+          return a.deadline - b.deadline;
+        }
+        if (a.deadline) return -1;
+        if (b.deadline) return 1;
+
+        return b.createTime - a.createTime;
+      });
+    });
+
     const archive = computed(() => data.value?.archive || []);
 
     return {
@@ -171,6 +200,78 @@ export default defineComponent({
 
       &:hover {
         border-color: steelblue;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .home-page {
+    padding: 20px 16px;
+    height: auto;
+    min-height: 100%;
+
+    .hello-title {
+      font-size: 28px;
+      text-align: center;
+    }
+
+    .description {
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .content {
+      flex-direction: column;
+      overflow: visible;
+      height: auto;
+
+      .left,
+      .right {
+        width: 100%;
+        margin-right: 0;
+        margin-bottom: 24px;
+        height: auto;
+        min-height: 300px;
+      }
+
+      .list {
+        max-height: 400px;
+        min-height: 200px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .home-page {
+    padding: 16px 12px;
+
+    .hello-title {
+      font-size: 24px;
+    }
+
+    .description {
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+
+    .content {
+      .left,
+      .right {
+        min-height: 250px;
+        margin-bottom: 20px;
+      }
+
+      .section-title {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      .list {
+        max-height: 350px;
+        min-height: 180px;
       }
     }
   }
